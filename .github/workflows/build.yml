@@ -1,0 +1,80 @@
+name: Build and publish Rogarolik
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rogarolik-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Test game and compile WebGL + WebXR
+        run: |
+          mvn -B -ntp -Pweb clean verify
+          rm -rf target/site/WEB-INF
+          test -s target/site/game/game.nocache.js
+          test -s target/site/assets/assets.txt
+      - name: Check SDK and NDK
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-36/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/d8" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
+          fi
+          if ! compgen -G "$ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang" >/dev/null; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+          fi
+      - name: Compile and verify both Android packages
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_PASS: ${{ secrets.ANDROID_PASS }}
+        run: |
+          bash android/build.sh
+          cd target/site
+          sha256sum -c SHA256SUMS
+          printf '{"commit":"%s","build":%s}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rogarolik
+          path: target/site
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rogarolik
+          path: ${{ runner.temp }}/site
+      - name: Update static site from the verified build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r --ignore-unmatch assets game
+          cp -r "$RUNNER_TEMP/site/." .
+          touch .nojekyll
+          git add .
+          git commit -m "Publish Rogarolik from $GITHUB_SHA"
+          git push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -7,3 +7,6 @@ target/
 *.jks
 .gwt/
 gwt-unitCache/
+assets/*.wav
+assets/*.png
+assets/*.fnt

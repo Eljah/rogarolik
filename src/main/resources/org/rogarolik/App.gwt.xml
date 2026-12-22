@@ -1,0 +1,8 @@
+<module rename-to="game">
+ <inherits name="com.badlogic.gdx.backends.gdx_backends_gwt"/>
+ <source path="web"/><source path="game"/>
+ <entry-point class="org.rogarolik.web.Web"/>
+ <set-configuration-property name="gdx.assetpath" value="assets"/>
+ <set-configuration-property name="gdx.assetoutputpath" value="target/site/"/>
+ <set-property name="user.agent" value="safari"/>
+</module>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#161124">
+<meta name="description" content="Зацепись за колонну двумя тросами и прорвись к броневику. Бесплатная 3D-игра в браузере, на Android и Meta Quest.">
+<title>На буксире — Rogarolik</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<style>
+:root{--gold:#ffbf38;--milk:#fff6df;--cyan:#5af8e8;--ink:#100e21;--edge:clamp(24px,5.7vw,120px)}
+*{box-sizing:border-box} [hidden]{display:none!important}
+html,body,#embed-game{background:#1b1428;color:var(--milk);font:16px Arial,Helvetica,sans-serif;margin:0;overflow:hidden;height:100%;width:100%;touch-action:none}
+#embed-game,main{position:fixed;inset:0}canvas{display:block;outline:none;cursor:crosshair}table,td{padding:0;border:0;border-spacing:0} .gdx-preloader{display:none!important}
+main{z-index:3;display:flex;flex-flow:column;justify-content:center;padding:0 var(--edge);background:linear-gradient(90deg,rgba(13,10,29,.95),rgba(22,12,35,.76) 24%,rgba(29,16,32,.09) 54%,transparent 75%),linear-gradient(0deg,#100d22b5,transparent 21%,transparent 80%,#130e2538);user-select:none}
+header,footer,.row,.brand,button,a,.downloads{display:flex;align-items:center}header,footer{justify-content:space-between;position:absolute;right:var(--edge);left:var(--edge)}
+header{top:max(env(safe-area-inset-top),4.6vh)}footer{bottom:max(env(safe-area-inset-bottom),4.6vh)}
+button,a{appearance:none;cursor:pointer;border:none;background:none;outline-offset:6px;font:inherit;color:inherit;text-decoration:none;gap:10px;padding:0;transition:color .16s,background-color .16s,transform .16s}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan)}
+button:hover,a:hover{color:var(--cyan)}
+.brand{gap:13px;font-weight:1000;font-style:italic;letter-spacing:.085em;font-size:20px}
+.brand svg{width:45px;height:33px}
+#help{padding:12px 17px;border:1px solid #fff6df6b;font-weight:bold;background:#1712276e;font-size:15px}
+#help:hover{background:#171227cb}
+svg{flex:none;width:23px;height:23px;fill:currentColor}
+.hero{width:max-content;padding-top:1.5vh}
+h1{margin:0;line-height:0}
+h1 svg{width:min(37vw,63vh,730px);height:auto;overflow:visible;filter:drop-shadow(0 7px 0 #140e25a6)}
+p{font-size:clamp(16px,min(1.55vw,2.5vh),26px);line-height:1.45;margin:3.6vh 0 4.1vh;text-wrap:balance;color:#f8e9e3;font-weight:500}
+.row{gap:17px}
+.action{padding:0 2.45em;height:clamp(56px,8.5vh,82px);font-size:clamp(17px,1.55vw,28px);font-weight:1000;font-style:italic;letter-spacing:.04em;transform:skew(-11deg);justify-content:center;background:var(--gold);color:var(--ink);margin-left:7px}
+.action:disabled{opacity:.75;cursor:progress}
+.action:not(:disabled):hover{background:var(--milk);color:var(--ink);transform:skew(-11deg) translateY(-3px)}
+.action svg{width:1.4em;height:1.4em}
+#enterXR{background:var(--cyan);padding:0 1.35em}
+.downloads{gap:clamp(15px,2vw,33px);font-size:15px;font-weight:600}
+.downloads small,footer>span{font: bold 12px 'Courier New',monospace;letter-spacing:.13em;color:#ddd2cd}
+.downloads a{border-bottom:1px solid #fff5dc50;padding:9px 0}.downloads svg{color:var(--gold);width:19px}
+footer>span{font-size:13px;letter-spacing:.08em}
+#xrNote,#fail{font-size:14px;margin-top:14px;max-width:380px}
+dialog{background:#181528;color:var(--milk);border:1px solid #716070;width:min(600px,93vw);padding:clamp(18px,3vw,38px);max-height:92dvh;overflow:auto;touch-action:pan-y}
+dialog::backdrop{background:#0b071bbd;backdrop-filter:blur(5px)}dialog p{font-size:16px;margin:1.3em 0;line-height:1.45;text-wrap:initial}
+h2{font-size:28px;text-transform:uppercase;font-style:italic;margin:0;color:var(--gold)}
+#close{float:right;font-size:28px;width:32px;justify-content:center}
+dl{display:grid;grid-template-columns:40% 60%;font-size:15px;line-height:1.35}
+dt,dd{border-top:1px solid #ffffff1f;margin:0;padding:8px 0}
+dt{font-weight:bold;color:var(--cyan)}dialog strong{color:var(--gold)}
+@media(max-aspect-ratio:114/100) and (min-height:500px){
+ main{background:linear-gradient(#121022c9,#100a253d 36%,transparent 48%,#110d20aa 63%,#110e20fa);justify-content:flex-end;align-items:center}
+ .hero{padding:0;text-align:center;width:100%}h1{position:absolute;top:15%;left:0;width:100%}h1 svg{width:min(70vw,40vh)}
+ .row,.downloads{justify-content:center}p{margin:0 0 2.5vh;font-size:clamp(15px,3.7vw,19px)}
+ .hero{padding-bottom:15vh}.action{padding:0 1.55em;font-size:17px}#enterXR{padding:0 1em}
+ footer{justify-content:center;bottom:5vh}footer>span,.downloads small{display:none}
+ .brand{font-size:15px;gap:5px}.brand svg{width:32px}#help{font-size:13px;padding:8px}.downloads{gap:24px;font-size:14px}
+}
+@media(max-height:560px){
+ :root{--edge:4vw}header{top:4vh}footer{bottom:3vh}.brand{font-size:15px;gap:8px}.brand svg{width:32px;height:23px}
+ h1 svg{width:min(37vw,65vh)}.hero{padding-top:3vh}p{font-size:14px;margin:3vh 0 4vh}
+ .action{font-size:16px;height:44px;padding:0 1.9em}#help{font-size:13px;padding:5px 12px}
+ .downloads{font-size:13px}.downloads a{padding:3px 0}.downloads small,footer>span{display:none}
+}
+@media(max-height:340px){p{display:none}.action{margin-top:5vh;height:38px}}
+@media(max-width:370px){.brand{letter-spacing:0}#help{gap:6px}.downloads{gap:13px}.action{font-size:15px}}
+</style>
+</head>
+<body>
+<div id="embed-game"></div>
+<main id="menu">
+<header>
+<div class="brand"><svg viewBox="0 0 50 36" aria-hidden="true"><path fill="#ffbf38" d="M0 33 12 3h12L12 33zm17 0L29 3h19L36 33H24l8-20h-1l-8 20z"/></svg>ROGAROLIK</div>
+<button id="help"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7 5h10c3 0 4 4 5 11 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 9 4 5 7 5ZM5 10h6M8 7v6m7-2h2m0-2h2"/></svg>Управление</button>
+</header>
+<section class="hero">
+<h1 aria-label="На буксире"><svg aria-hidden="true" viewBox="0 0 599 217">
+<g transform="translate(41 0) skewX(-11)" fill-rule="evenodd">
+<path fill="#fff6df" d="M0 0H27V37H52V0H79V102H52V62H27V102H0ZM86 102 108 0H151L172 102H143L140 82H118L114 102ZM122 60H136L130 21Z"/>
+<path fill="#fff6df" d="M181 79H335L310 86H183ZM178 62H413L384 69H179ZM185 96H281L260 102H187Z"/>
+<g transform="translate(0 114)" fill="#ffbd36">
+<path d="M0 0H74V23H27V37H62L77 51V88L62 102H0ZM27 58V80H50V58Z"/>
+<path transform="translate(84)" d="M0 0H29L41 46H44L53 0H81L58 87 43 102H6V79H32L34 73H20Z"/>
+<path transform="translate(169)" d="M0 0H27V38H37L51 0H80L59 48 81 102H51L37 62H27V102H0Z"/>
+<path transform="translate(254)" d="M15 0H65L79 14V38H51V23H28V79H51V63H79V88L65 102H15L0 87V15Z"/>
+<path transform="translate(340)" d="M0 0H26V55L53 0H80V102H54V48L27 102H0Z"/>
+<path transform="translate(428)" d="M0 0H63L77 14V58L63 72H27V102H0ZM27 23V49H50V23Z"/>
+<path transform="translate(512)" d="M0 0H73V23H27V39H67V61H27V79H73V102H0Z"/>
+</g></g></svg></h1>
+<p>Цепляйся за машины. Набирай скорость.<br>Разнеси колонну за пять этапов.</p>
+<div class="row">
+<button disabled id="play" class="action"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M1 2H9L17 12 9 22H1L9 12ZM12 2H20L28 12 20 22H12L20 12Z"/></svg><span id="playText">ЗАГРУЗКА</span></button>
+<button hidden id="enterXR" class="action">ВОЙТИ В VR</button>
+</div>
+<div hidden role="alert" id="xrNote"></div><div id="fail" hidden>Не удалось запустить игру. Проверь, включён ли WebGL, и обнови страницу.</div>
+</section>
+<footer>
+<div class="downloads">
+<small>СКАЧАТЬ APK</small>
+<a download href="rogarolik-quest.apk" aria-label="Скачать APK для Meta Quest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v10l4-4 2 2-8 8-8-8 2-2 4 4zM2 17h3v3h14v-3h3v6H2z"/></svg>Meta Quest<span class="suffix">APK</span></a>
+<a download href="rogarolik.apk" aria-label="Скачать APK для Android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v10l4-4 2 2-8 8-8-8 2-2 4 4zM2 17h3v3h14v-3h3v6H2z"/></svg>Android<span class="suffix">APK</span></a>
+</div>
+<span>VR &nbsp; / &nbsp; WEB &nbsp; / &nbsp; ANDROID</span>
+</footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<button id="close" aria-label="Закрыть">×</button>
+<h2 id="guideTitle">Управление</h2>
+<p>Зацепись за машины с голубыми метками. Два троса быстрее заполняют шкалу под спидометром. <strong>Отпусти оба для рывка.</strong> Уничтожай мотоциклы и подбирай жетоны. На каждом привале выбери одно улучшение из трёх. В финале разбей броневик.</p>
+<dl>
+<dt>Q / E</dt><dd>Левый и правый трос</dd>
+<dt>A / D или ← / →</dt><dd>Поворот</dd>
+<dt>Пробел / S</dt><dd>Прыжок / подкат</dd>
+<dt>Мышь / F</dt><dd>Выстрел по курсу мыши / прямо</dd>
+<dt>1 / 2 / 3</dt><dd>Выбор улучшения</dd>
+<dt>P / Esc / M</dt><dd>Пауза / назад / звук</dd>
+</dl>
+<p><strong>Quest.</strong> Направляй контроллеры на машины. Боковые кнопки держат тросы, курки стреляют. Наклоняйся или рули левым стиком. A — прыжок, X — подкат, B — пауза. Выбирай улучшение правым стиком и курком. Для центровки нажми правый стик.</p>
+<p><strong>Телефон.</strong> Поверни экран горизонтально. Стрелки отвечают за поворот, прыжок и подкат. «Оба» включает два троса.</p>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+$('help').onclick=()=>$('guide').showModal();
+$('close').onclick=()=>$('guide').close();
+window.rogarolikMenu=shown=>{$('menu').hidden=!shown};
+window.rogarolikReady=()=>{$('play').disabled=false;$('playText').textContent='ИГРАТЬ';$('fail').hidden=true};
+$('play').onclick=()=>{window.rogarolikPlay();document.querySelector('canvas')?.focus()};
+document.addEventListener('keydown',event=>{
+ if(event.code==='KeyV'&&!event.repeat&&!$('enterXR').hidden&&!$('guide').open)$('enterXR').click();
+ if(event.code==='Enter'&&!$('guide').open&&!$('menu').hidden&&!event.repeat&&document.activeElement.tagName!=='BUTTON')$('play').click();
+});
+setTimeout(()=>{if($('play').disabled)$('fail').hidden=false},25000);
+</script>
+<style>@media(min-width:901px) and (min-height:561px){.suffix{display:none}}.suffix{margin-left:-6px}</style>
+<script src="game/game.nocache.js"></script>
+</body>
+</html>
